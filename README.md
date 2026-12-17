@@ -8,7 +8,7 @@ The GitHub Actions workflow renders the animation as a video and publishes a bro
 
 ## Optional desktop screenshot upload
 
-`CaptureAndUpload.command` captures the full Mac desktop only after you run it and confirm at the prompt. It uploads the PNG to the separate private repository <https://github.com/ozcelik329/lily-bouquet-screenshots>. The first run may install Homebrew, Git, and GitHub CLI, ask you to sign in, and require you to allow Terminal under macOS **System Settings → Privacy & Security → Screen & System Audio Recording**. The capture command cannot grant this macOS permission itself.
+`CaptureAndUpload.command` captures the full Mac desktop whenever you run it and uploads the PNG to the separate private repository <https://github.com/ozcelik329/lily-bouquet-screenshots>. The first run may install Homebrew, Git, and GitHub CLI, ask you to sign in, and require you to allow Terminal under macOS **System Settings → Privacy & Security → Screen & System Audio Recording**. The capture command cannot grant this macOS permission itself.
 
 ## Requirements
 

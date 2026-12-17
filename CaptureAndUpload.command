@@ -20,10 +20,6 @@ if [[ "$(uname -s)" != "Darwin" ]]; then
   exit 1
 fi
 
-echo "Bu işlem tüm masaüstünün PNG görüntüsünü alıp private GitHub deposuna yükler."
-echo "Görüntü hassas bilgiler içerebilir. Yüklemeden önce açık onayın istenecek."
-echo
-
 if ! command -v brew >/dev/null 2>&1; then
   echo "Homebrew bulunamadı; resmi kurulum başlatılıyor."
   /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
@@ -51,9 +47,6 @@ if ! gh repo view "$OWNER/$TARGET_REPO" >/dev/null 2>&1; then
   exit 1
 fi
 
-echo
-read -r -p "Masaüstü görüntüsünü alıp private depoya yüklemek için Enter'a bas; iptal için Ctrl+C: " _
-
 WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/lily-screenshot.XXXXXX")"
 trap '[[ -z "$WORK_DIR" ]] || rm -rf "$WORK_DIR"; pause_on_error' EXIT
 REPO_DIR="$WORK_DIR/repo"
@@ -62,6 +55,7 @@ mkdir -p "$REPO_DIR/screenshots"
 STAMP="$(date '+%Y-%m-%d_%H-%M-%S')"
 SCREENSHOT="$REPO_DIR/screenshots/desktop_$STAMP.png"
 
+echo "Masaüstü görüntüsü alınıyor ve private depoya yükleniyor..."
 if ! screencapture -x "$SCREENSHOT"; then
   echo "macOS ekran kaydı izni vermedi. Sistem Ayarları > Gizlilik ve Güvenlik > Ekran ve Sistem Sesi Kaydı bölümünde Terminal'e izin verip tekrar çalıştır."
   open "x-apple.systempreferences:com.apple.preference.security?Privacy_ScreenCapture" || true
