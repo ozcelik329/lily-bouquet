@@ -5,14 +5,13 @@ Python animation of a rotating lily bouquet with a blue butterfly.
 ## Requirements
 
 - macOS
-- Python 3
-- Git
+- Başlatıcı eksikse Homebrew, Python 3 ve Git'i kurar
 
 ## Run
 
-Open `LilyBouquet.command`. On first run it clones this repository into `~/Applications/LilyBouquet`, creates a virtual environment, installs the dependencies from `requirements.txt`, and starts the animation. Later runs pull the latest version before starting.
+Open `LilyBouquet.command`. On a clean Mac, it installs Homebrew if needed, then Python 3 and Git. It clones this repository into `~/Applications/LilyBouquet`, creates a virtual environment, installs the dependencies from `requirements.txt`, and starts the animation. Later runs pull the latest version before starting. Initial Homebrew and macOS developer tools setup can ask for system approval or a password.
 
-You can also run it from Terminal:
+You can also run it from Terminal after installing Python 3 and Git:
 
 ```bash
 python3 -m venv .venv
