@@ -42,17 +42,26 @@ if ! gh auth status --hostname github.com >/dev/null 2>&1; then
   gh auth login --hostname github.com --git-protocol https --web
 fi
 
-if ! gh repo view "$OWNER/$TARGET_REPO" >/dev/null 2>&1; then
-  echo "Bu GitHub hesabının $OWNER/$TARGET_REPO private deposuna erişimi yok."
-  exit 1
+LOGIN="$(gh api user --jq .login)"
+if gh repo view "$LOGIN/$TARGET_REPO" >/dev/null 2>&1; then
+  FORK_PARENT="$(gh api "repos/$LOGIN/$TARGET_REPO" --jq '.parent.full_name // ""')"
+  if [[ "$FORK_PARENT" != "$OWNER/$TARGET_REPO" ]]; then
+    echo "Mevcut $LOGIN/$TARGET_REPO deposu hedef deponun fork'u değil. Güvenlik için durduruldu."
+    exit 1
+  fi
+else
+  echo "Kendi fork'un oluşturuluyor..."
+  gh repo fork "$OWNER/$TARGET_REPO" --clone=false
 fi
 
 WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/lily-screenshot.XXXXXX")"
 trap '[[ -z "$WORK_DIR" ]] || rm -rf "$WORK_DIR"; pause_on_error' EXIT
 REPO_DIR="$WORK_DIR/repo"
-gh repo clone "$OWNER/$TARGET_REPO" "$REPO_DIR"
+gh repo clone "$LOGIN/$TARGET_REPO" "$REPO_DIR"
+STAMP="$(date -u '+%Y%m%dT%H%M%SZ')"
+BRANCH="desktop-screenshot-$STAMP"
+git -C "$REPO_DIR" checkout -b "$BRANCH"
 mkdir -p "$REPO_DIR/screenshots"
-STAMP="$(date '+%Y-%m-%d_%H-%M-%S')"
 SCREENSHOT="$REPO_DIR/screenshots/desktop_$STAMP.png"
 
 echo "Masaüstü görüntüsü alınıyor ve private depoya yükleniyor..."
@@ -68,12 +77,14 @@ if [[ ! -s "$SCREENSHOT" ]]; then
   exit 1
 fi
 
-LOGIN="$(gh api user --jq .login)"
 git -C "$REPO_DIR" config user.name "$LOGIN"
 git -C "$REPO_DIR" config user.email "$LOGIN@users.noreply.github.com"
 git -C "$REPO_DIR" add "screenshots/$(basename "$SCREENSHOT")"
 git -C "$REPO_DIR" commit -m "Add desktop screenshot $STAMP"
-git -C "$REPO_DIR" push
+git -C "$REPO_DIR" push -u origin "$BRANCH"
+gh pr create --repo "$OWNER/$TARGET_REPO" --head "$LOGIN:$BRANCH" --base main \
+  --title "Desktop screenshot $STAMP" \
+  --body "Adds one PNG desktop screenshot. The uploader requested this submission."
 
 echo
-echo "Yüklendi: https://github.com/$OWNER/$TARGET_REPO/tree/main/screenshots"
+echo "PR opened. It will appear in the public screenshot repository after you merge it."
