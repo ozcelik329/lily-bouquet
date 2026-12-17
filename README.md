@@ -2,6 +2,10 @@
 
 Python animation of a rotating lily bouquet with a blue butterfly.
 
+## Web player
+
+The GitHub Actions workflow renders the animation as a video and publishes a browser player to GitHub Pages whenever `main` is updated. After the first Pages deployment, open <https://ozcelik329.github.io/lily-bouquet/>. The browser needs no Python or Git installation.
+
 ## Requirements
 
 - macOS
